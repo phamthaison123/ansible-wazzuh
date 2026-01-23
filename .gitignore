@@ -1,0 +1,4 @@
+roles/vars/artifact_urls.yml
+deployment-config-files/
+*.pem
+*.ini
