@@ -1,11 +1,11 @@
 ---
 
-- name: Importing variables [vars/main.yml]
-  ansible.builtin.include_vars:
-    file: ../../vars/main.yml
+- name: Importing variables [vars/main4.14yml]
+  ansible4.14builtin4.14include_vars:
+    file: ../../vars/main4.14yml
 
 - name: Download package URLs file
-  ansible.builtin.get_url:
+  ansible4.14builtin4.14get_url:
     url: "https://{{ package_urls_file_uri_prerelease if source == 'prerelease' else package_urls_file_uri }}"
     dest: "{{ playbook_dir }}/roles/vars/{{ urls_file }}"
     mode: '0644'

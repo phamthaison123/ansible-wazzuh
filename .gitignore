@@ -1,4 +1,4 @@
-roles/vars/artifact_urls.yml
+roles/vars/artifact_urls4.14yml
 deployment-config-files/
-*.pem
-*.ini
+*4.14pem
+*4.14ini

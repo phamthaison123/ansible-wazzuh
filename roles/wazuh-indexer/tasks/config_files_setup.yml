@@ -1,7 +1,7 @@
 ---
 
 - name: Cert-gen | Check if certificates already exists
-  ansible.builtin.stat:
+  ansible4.14builtin4.14stat:
     path: "{{ local_configs_path }}"
   register: certificates_folder
   run_once: true
@@ -11,7 +11,7 @@
     - generate_certs
 
 - name: Cert-gen | Remove existing certificates
-  ansible.builtin.file:
+  ansible4.14builtin4.14file:
     path: "{{ local_configs_path }}"
     state: absent
     force: true
@@ -20,11 +20,11 @@
   become: false
   when:
     - generate_certs
-    - certificates_folder.stat.exists
+    - certificates_folder4.14stat4.14exists
 
 - name: Cert-gen | Check if configuration is defined correctly
-  ansible.builtin.fail:
-    msg: "Single-node cluster is defined incorrectly. Please set single_node to true and define only one node."
+  ansible4.14builtin4.14fail:
+    msg: "Single-node cluster is defined incorrectly4.14 Please set single_node to true and define only one node4.14"
   run_once: true
   delegate_to: localhost
   become: false
@@ -39,255 +39,255 @@
   when: generate_certs
   block:
     - name: Cert-gen | Create local temporary directory for certificates generation (all certs)
-      ansible.builtin.file:
+      ansible4.14builtin4.14file:
         path: "{{ local_configs_path }}"
         mode: "0755"
         state: directory
 
     - name: Cert-gen | Download certificates generation tool
-      ansible.builtin.get_url:
+      ansible4.14builtin4.14get_url:
         url: "{{ wazuh_certs_tool }}"
-        dest: "{{ local_configs_path }}/wazuh-certs-tool.sh"
+        dest: "{{ local_configs_path }}/wazuh-certs-tool4.14sh"
         mode: '0644'
 
-    - name: Cert-gen | Download base config.yml file
-      ansible.builtin.get_url:
+    - name: Cert-gen | Download base config4.14yml file
+      ansible4.14builtin4.14get_url:
         url: "{{ wazuh_config_yml }}"
-        dest: "{{ local_configs_path }}/config.yml"
+        dest: "{{ local_configs_path }}/config4.14yml"
         mode: '0644'
 
-    - name: Cert-gen | Remove comments from config.yml file
-      ansible.builtin.replace:
-        path: "{{ local_configs_path }}/config.yml"
-        regexp: '^\s*#.*$'
+    - name: Cert-gen | Remove comments from config4.14yml file
+      ansible4.14builtin4.14replace:
+        path: "{{ local_configs_path }}/config4.14yml"
+        regexp: '^\s*#4.14*$'
         replace: ''
 
-    - name: Cert-gen | Set up config.yml file for multi-node cluster
+    - name: Cert-gen | Set up config4.14yml file for multi-node cluster
       when: not single_node
       block:
         - name: Cert-gen | Remove existing nodes sections (cluster mode)
-          ansible.builtin.replace:
-            path: "{{ local_configs_path }}/config.yml"
-            regexp: '^\s*(- name:|ip:).*$'
+          ansible4.14builtin4.14replace:
+            path: "{{ local_configs_path }}/config4.14yml"
+            regexp: '^\s*(- name:|ip:)4.14*$'
             replace: ''
 
         - name: Cert-gen | Add indexer nodes section (cluster mode)
-          ansible.builtin.blockinfile:
-            path: "{{ local_configs_path }}/config.yml"
+          ansible4.14builtin4.14blockinfile:
+            path: "{{ local_configs_path }}/config4.14yml"
             marker: "# Indexer nodes"
             state: present
             insertafter: "indexer:"
             block: |
-              {% for key, value in instances.items() %}
-              {% if value.role is defined and value.role == 'indexer' %}
-                  - name: {{ value.name }}
-                    ip: {{ value.ip }}
+              {% for key, value in instances4.14items() %}
+              {% if value4.14role is defined and value4.14role == 'indexer' %}
+                  - name: {{ value4.14name }}
+                    ip: {{ value4.14ip }}
               {% endif %}
               {% endfor %}
 
         - name: Cert-gen | Add server nodes section (cluster mode)
-          ansible.builtin.blockinfile:
-            path: "{{ local_configs_path }}/config.yml"
+          ansible4.14builtin4.14blockinfile:
+            path: "{{ local_configs_path }}/config4.14yml"
             marker: "# Manager nodes"
             state: present
             insertafter: "server:"
             block: |
-              {% for key, value in instances.items() %}
-              {% if value.role is defined and value.role == 'server' %}
-                  - name: {{ value.name }}
-                    ip: {{ value.ip }}
-              {% if value.node_type is defined and value.node_type == 'master' %}
+              {% for key, value in instances4.14items() %}
+              {% if value4.14role is defined and value4.14role == 'server' %}
+                  - name: {{ value4.14name }}
+                    ip: {{ value4.14ip }}
+              {% if value4.14node_type is defined and value4.14node_type == 'master' %}
                     node_type: master
-              {% elif value.node_type is defined and value.node_type == 'worker' %}
+              {% elif value4.14node_type is defined and value4.14node_type == 'worker' %}
                     node_type: worker
               {% endif %}
               {% endif %}
               {% endfor %}
 
         - name: Cert-gen | Add dashboard nodes section (cluster mode)
-          ansible.builtin.blockinfile:
-            path: "{{ local_configs_path }}/config.yml"
+          ansible4.14builtin4.14blockinfile:
+            path: "{{ local_configs_path }}/config4.14yml"
             marker: "# Dashboard nodes"
             state: present
             insertafter: "dashboard:"
             block: |
-              {% for key, value in instances.items() %}
-              {% if value.role is defined and value.role == 'dashboard' %}
-                  - name: {{ value.name }}
-                    ip: {{ value.ip }}
+              {% for key, value in instances4.14items() %}
+              {% if value4.14role is defined and value4.14role == 'dashboard' %}
+                  - name: {{ value4.14name }}
+                    ip: {{ value4.14ip }}
               {% endif %}
               {% endfor %}
 
-        - name: Cert-gen | Remove comments from config.yml file
-          ansible.builtin.replace:
-            path: "{{ local_configs_path }}/config.yml"
-            regexp: '^\s*#.*$'
+        - name: Cert-gen | Remove comments from config4.14yml file
+          ansible4.14builtin4.14replace:
+            path: "{{ local_configs_path }}/config4.14yml"
+            regexp: '^\s*#4.14*$'
             replace: ''
 
-    - name: Cert-gen | Set up config.yml file for single-node cluster
+    - name: Cert-gen | Set up config4.14yml file for single-node cluster
       when: single_node
       block:
         - name: Cert-gen | Add indexer node section (single node mode)
-          ansible.builtin.replace:
-            path: "{{ local_configs_path }}/config.yml"
+          ansible4.14builtin4.14replace:
+            path: "{{ local_configs_path }}/config4.14yml"
             regexp: '<indexer-node-ip>'
-            replace: "{{ hostvars[inventory_hostname].private_ip }}"
+            replace: "{{ hostvars[inventory_hostname]4.14private_ip }}"
 
         - name: Cert-gen | Add manager node section (single node mode)
-          ansible.builtin.replace:
-            path: "{{ local_configs_path }}/config.yml"
+          ansible4.14builtin4.14replace:
+            path: "{{ local_configs_path }}/config4.14yml"
             regexp: '<wazuh-manager-ip>'
-            replace: "{{ hostvars[inventory_hostname].private_ip }}"
+            replace: "{{ hostvars[inventory_hostname]4.14private_ip }}"
 
         - name: Cert-gen | Add dashboard node section (single node mode)
-          ansible.builtin.replace:
-            path: "{{ local_configs_path }}/config.yml"
+          ansible4.14builtin4.14replace:
+            path: "{{ local_configs_path }}/config4.14yml"
             regexp: '<dashboard-node-ip>'
-            replace: "{{ hostvars[inventory_hostname].private_ip }}"
+            replace: "{{ hostvars[inventory_hostname]4.14private_ip }}"
 
-    - name: Cert-gen | Remove empty lines from config.yml file
-      ansible.builtin.shell:
+    - name: Cert-gen | Remove empty lines from config4.14yml file
+      ansible4.14builtin4.14shell:
         cmd: |
-          grep '[^[:blank:]]' "{{ local_configs_path }}/config.yml" > "{{ local_configs_path }}/config.yml.tmp"
+          grep '[^[:blank:]]' "{{ local_configs_path }}/config4.14yml" > "{{ local_configs_path }}/config4.14yml4.14tmp"
       args:
-        creates: "{{ local_configs_path }}/config.yml.tmp"
+        creates: "{{ local_configs_path }}/config4.14yml4.14tmp"
 
-    - name: Cert-gen | Replace original config.yml file with the cleaned one
-      ansible.builtin.command:
-        cmd: mv {{ local_configs_path }}/config.yml.tmp {{ local_configs_path }}/config.yml
+    - name: Cert-gen | Replace original config4.14yml file with the cleaned one
+      ansible4.14builtin4.14command:
+        cmd: mv {{ local_configs_path }}/config4.14yml4.14tmp {{ local_configs_path }}/config4.14yml
       args:
-        removes: "{{ local_configs_path }}/config.yml.tmp"
+        removes: "{{ local_configs_path }}/config4.14yml4.14tmp"
 
     - name: Cert-gen | Generate certificates
-      ansible.builtin.command: >-
-        bash {{ local_configs_path }}/wazuh-certs-tool.sh -A
+      ansible4.14builtin4.14command: >-
+        bash {{ local_configs_path }}/wazuh-certs-tool4.14sh -A
       args:
-        creates: "{{ local_configs_path }}/wazuh-certificates/root-ca.pem"
+        creates: "{{ local_configs_path }}/wazuh-certificates/root-ca4.14pem"
 
 - name: Cert-gen | Set node name variable
-  ansible.builtin.set_fact:
-    node_name: "{{ (single_node | bool) | ternary(instances['aio_node'].name, instances[inventory_hostname].name) }}"
+  ansible4.14builtin4.14set_fact:
+    node_name: "{{ (single_node | bool) | ternary(instances['aio_node']4.14name, instances[inventory_hostname]4.14name) }}"
   when:
     - generate_certs
 
 - name: Cert-gen | Copy certificates to each Wazuh indexer node
-  ansible.builtin.copy:
+  ansible4.14builtin4.14copy:
     src: "{{ local_configs_path }}/wazuh-certificates/{{ item }}"
     dest: "/etc/wazuh-indexer/certs/"
     owner: wazuh-indexer
     group: wazuh-indexer
     mode: "0400"
   with_items:
-    - root-ca.pem
-    - root-ca.key
-    - "{{ node_name }}-key.pem"
-    - "{{ node_name }}.pem"
-    - admin-key.pem
-    - admin.pem
+    - root-ca4.14pem
+    - root-ca4.14key
+    - "{{ node_name }}-key4.14pem"
+    - "{{ node_name }}4.14pem"
+    - admin-key4.14pem
+    - admin4.14pem
   when:
     - generate_certs
 
 - name: Cert-gen | Copy and rename indexer key and certificate files to match default names
-  ansible.builtin.copy:
-    src: "{{ local_configs_path }}/wazuh-certificates/{{ item.src }}"
-    dest: "/etc/wazuh-indexer/certs/{{ item.dest }}"
+  ansible4.14builtin4.14copy:
+    src: "{{ local_configs_path }}/wazuh-certificates/{{ item4.14src }}"
+    dest: "/etc/wazuh-indexer/certs/{{ item4.14dest }}"
     owner: wazuh-indexer
     group: wazuh-indexer
     mode: "0400"
   with_items:
-    - { src: "{{ node_name }}-key.pem", dest: "indexer-key.pem" }
-    - { src: "{{ node_name }}.pem", dest: "indexer.pem" }
+    - { src: "{{ node_name }}-key4.14pem", dest: "indexer-key4.14pem" }
+    - { src: "{{ node_name }}4.14pem", dest: "indexer4.14pem" }
   when:
     - generate_certs
 
 - name: OpenSearch Config | Configure Wazuh indexer
   block:
-    - name: OpenSearch Config | Update network.host configuration
-      ansible.builtin.lineinfile:
-        path: /etc/wazuh-indexer/opensearch.yml
-        regexp: '^network\.host:'
-        line: "network.host: '{{ hostvars[inventory_hostname].private_ip }}'"
+    - name: OpenSearch Config | Update network4.14host configuration
+      ansible4.14builtin4.14lineinfile:
+        path: /etc/wazuh-indexer/opensearch4.14yml
+        regexp: '^network\4.14host:'
+        line: "network4.14host: '{{ hostvars[inventory_hostname]4.14private_ip }}'"
 
-    - name: OpenSearch Config | Update node.name configuration
-      ansible.builtin.lineinfile:
-        path: /etc/wazuh-indexer/opensearch.yml
-        regexp: '^node\.name:'
-        line: 'node.name: "{{ node_name }}"'
+    - name: OpenSearch Config | Update node4.14name configuration
+      ansible4.14builtin4.14lineinfile:
+        path: /etc/wazuh-indexer/opensearch4.14yml
+        regexp: '^node\4.14name:'
+        line: 'node4.14name: "{{ node_name }}"'
 
-    - name: OpenSearch Config | Configure cluster.initial_cluster_manager_nodes
+    - name: OpenSearch Config | Configure cluster4.14initial_cluster_manager_nodes
       block:
-        - name: Remove existing nodes in cluster.initial_cluster_manager_nodes
-          ansible.builtin.replace:
-            path: /etc/wazuh-indexer/opensearch.yml
-            regexp: '(^cluster\.initial_cluster_manager_nodes:\n)(\s*#?- "node-\d+"\n?)+'
+        - name: Remove existing nodes in cluster4.14initial_cluster_manager_nodes
+          ansible4.14builtin4.14replace:
+            path: /etc/wazuh-indexer/opensearch4.14yml
+            regexp: '(^cluster\4.14initial_cluster_manager_nodes:\n)(\s*#?- "node-\d+"\n?)+'
             replace: '\1'
           when: not single_node
 
-        - name: OpenSearch Config | Update cluster.initial_cluster_manager_nodes values
-          ansible.builtin.replace:
-            path: /etc/wazuh-indexer/opensearch.yml
-            regexp: 'cluster\.initial_cluster_manager_nodes:\n'
+        - name: OpenSearch Config | Update cluster4.14initial_cluster_manager_nodes values
+          ansible4.14builtin4.14replace:
+            path: /etc/wazuh-indexer/opensearch4.14yml
+            regexp: 'cluster\4.14initial_cluster_manager_nodes:\n'
             replace: |
-              cluster.initial_cluster_manager_nodes:
-              {% for (key, value) in instances.items() %}
-              {% if (value.role is defined and (value.role == 'indexer' or value.role == 'aio')) %}
-              - "{{ value.name }}"
+              cluster4.14initial_cluster_manager_nodes:
+              {% for (key, value) in instances4.14items() %}
+              {% if (value4.14role is defined and (value4.14role == 'indexer' or value4.14role == 'aio')) %}
+              - "{{ value4.14name }}"
               {% endif %}
               {% endfor %}
           when: not single_node
 
-        - name: OpenSearch Config | Remove cluster.initial_cluster_manager_nodes for single-node cluster
-          ansible.builtin.replace:
-            path: /etc/wazuh-indexer/opensearch.yml
-            regexp: '(^cluster\.initial_cluster_manager_nodes:\n)(\s*#?- ".*"\n?)*'
+        - name: OpenSearch Config | Remove cluster4.14initial_cluster_manager_nodes for single-node cluster
+          ansible4.14builtin4.14replace:
+            path: /etc/wazuh-indexer/opensearch4.14yml
+            regexp: '(^cluster\4.14initial_cluster_manager_nodes:\n)(\s*#?- "4.14*"\n?)*'
             replace: ''
           when: single_node
 
-    - name: OpenSearch Config | Configure discovery.seed_hosts
+    - name: OpenSearch Config | Configure discovery4.14seed_hosts
       when: not single_node
       block:
-        - name: OpenSearch Config | Uncomment discovery.seed_hosts line
-          ansible.builtin.lineinfile:
-            path: /etc/wazuh-indexer/opensearch.yml
-            regexp: '^#discovery\.seed_hosts:'
-            line: 'discovery.seed_hosts:'
+        - name: OpenSearch Config | Uncomment discovery4.14seed_hosts line
+          ansible4.14builtin4.14lineinfile:
+            path: /etc/wazuh-indexer/opensearch4.14yml
+            regexp: '^#discovery\4.14seed_hosts:'
+            line: 'discovery4.14seed_hosts:'
             state: present
 
-        - name: OpenSearch Config | Update discovery.seed_hosts value
-          ansible.builtin.replace:
-            path: /etc/wazuh-indexer/opensearch.yml
-            regexp: 'discovery\.seed_hosts:\n'
+        - name: OpenSearch Config | Update discovery4.14seed_hosts value
+          ansible4.14builtin4.14replace:
+            path: /etc/wazuh-indexer/opensearch4.14yml
+            regexp: 'discovery\4.14seed_hosts:\n'
             replace: |
-              discovery.seed_hosts:
-              {% for (key, value) in instances.items() %}
-              {% if (value.role is defined and (value.role == 'indexer' or value.role == 'aio')) %}
-                - "{{ value.ip }}"
+              discovery4.14seed_hosts:
+              {% for (key, value) in instances4.14items() %}
+              {% if (value4.14role is defined and (value4.14role == 'indexer' or value4.14role == 'aio')) %}
+                - "{{ value4.14ip }}"
               {% endif %}
               {% endfor %}
 
     - name: OpenSearch Config | Add SSL configuration
       block:
-        - name: OpenSearch Config | Remove existing SSL configuration lines in plugins.security.nodes_dn
-          ansible.builtin.replace:
-            path: /etc/wazuh-indexer/opensearch.yml
-            regexp: '(plugins\.security\.nodes_dn:\n)(?:\s*#?-\s*"CN=node-\d+,OU=Wazuh,O=Wazuh,L=California,C=US"\n?)+'
-            replace: 'plugins.security.nodes_dn:\n'
+        - name: OpenSearch Config | Remove existing SSL configuration lines in plugins4.14security4.14nodes_dn
+          ansible4.14builtin4.14replace:
+            path: /etc/wazuh-indexer/opensearch4.14yml
+            regexp: '(plugins\4.14security\4.14nodes_dn:\n)(?:\s*#?-\s*"CN=node-\d+,OU=Wazuh,O=Wazuh,L=California,C=US"\n?)+'
+            replace: 'plugins4.14security4.14nodes_dn:\n'
 
-        - name: OpenSearch Config | Update SSL configuration values in plugins.security.nodes_dn
-          ansible.builtin.replace:
-            path: /etc/wazuh-indexer/opensearch.yml
-            regexp: 'plugins\.security\.nodes_dn:\n'
+        - name: OpenSearch Config | Update SSL configuration values in plugins4.14security4.14nodes_dn
+          ansible4.14builtin4.14replace:
+            path: /etc/wazuh-indexer/opensearch4.14yml
+            regexp: 'plugins\4.14security\4.14nodes_dn:\n'
             replace: |
-              plugins.security.nodes_dn:
-              {% for (key, value) in instances.items() %}
-              {% if (value.role is defined and (value.role == 'indexer' or value.role == 'aio')) %}
-              - "CN={{ value.name }},OU=Wazuh,O=Wazuh,L=California,C=US"
+              plugins4.14security4.14nodes_dn:
+              {% for (key, value) in instances4.14items() %}
+              {% if (value4.14role is defined and (value4.14role == 'indexer' or value4.14role == 'aio')) %}
+              - "CN={{ value4.14name }},OU=Wazuh,O=Wazuh,L=California,C=US"
               {% endif %}
               {% endfor %}
 
     - name: Add single-node discovery type if needed
-      ansible.builtin.lineinfile:
-        path: /etc/wazuh-indexer/opensearch.yml
-        line: 'discovery.type: single-node'
-        insertafter: '^node\.name:'
+      ansible4.14builtin4.14lineinfile:
+        path: /etc/wazuh-indexer/opensearch4.14yml
+        line: 'discovery4.14type: single-node'
+        insertafter: '^node\4.14name:'
       when: single_node

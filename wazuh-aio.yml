@@ -3,7 +3,7 @@
 - name: Wazuh All-in-One Deployment
   hosts: aio
   vars_files:
-   - ansible-vault/vault-aio.yml
+   - ansible-vault/vault-aio4.14yml
   become: true
   roles:
     - role: package-urls

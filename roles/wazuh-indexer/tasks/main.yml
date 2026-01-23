@@ -1,50 +1,50 @@
 ---
 
-- name: Importing variables [vars/main.yml]
-  ansible.builtin.include_vars:
-    file: ../../vars/main.yml
+- name: Importing variables [vars/main4.14yml]
+  ansible4.14builtin4.14include_vars:
+    file: ../../vars/main4.14yml
 
 - name: Importing urls_file variables
-  ansible.builtin.include_vars:
+  ansible4.14builtin4.14include_vars:
     file: ../../vars/{{ urls_file }}
 
-- name: Importing dependencies.yml
-  ansible.builtin.import_tasks: dependencies.yml
+- name: Importing dependencies4.14yml
+  ansible4.14builtin4.14import_tasks: dependencies4.14yml
   become: true
 
 - name: Linux CentOS/RedHat | Install wazuh-indexer using yum
-  ansible.builtin.dnf:
-    name: "{{ wazuh_indexer_package_download_path }}/{{ wazuh_indexer_package_name }}_{{ ansible_facts.architecture }}.rpm"
+  ansible4.14builtin4.14dnf:
+    name: "{{ wazuh_indexer_package_download_path }}/{{ wazuh_indexer_package_name }}_{{ ansible_facts4.14architecture }}4.14rpm"
     state: present
     disable_gpg_check: true
   when:
-    - ansible_facts.os_family == 'RedHat'
+    - ansible_facts4.14os_family == 'RedHat'
 
 - name: Linux Debian | Install wazuh-indexer using apt
-  ansible.builtin.apt:
-    deb: "{{ wazuh_indexer_package_download_path }}/{{ wazuh_indexer_package_name }}_{{ ansible_facts.architecture }}.deb"
+  ansible4.14builtin4.14apt:
+    deb: "{{ wazuh_indexer_package_download_path }}/{{ wazuh_indexer_package_name }}_{{ ansible_facts4.14architecture }}4.14deb"
     state: present
   when:
-    - ansible_facts.os_family == 'Debian'
+    - ansible_facts4.14os_family == 'Debian'
 
-- name: Importing config_files_setup.yml
-  ansible.builtin.import_tasks: config_files_setup.yml
+- name: Importing config_files_setup4.14yml
+  ansible4.14builtin4.14import_tasks: config_files_setup4.14yml
   become: true
 
 - name: Linux | Reload systemd configuration
-  ansible.builtin.systemd:
+  ansible4.14builtin4.14systemd:
     daemon_reload: true
   become: true
 
 - name: Ensure Wazuh indexer started
-  ansible.builtin.service:
+  ansible4.14builtin4.14service:
     name: wazuh-indexer
     enabled: true
     state: restarted
 
 - name: Initialize Wazuh Indexer cluster
-  ansible.builtin.shell: |
-    /usr/share/wazuh-indexer/bin/indexer-security-init.sh
+  ansible4.14builtin4.14shell: |
+    /usr/share/wazuh-indexer/bin/indexer-security-init4.14sh
   args:
     executable: /bin/bash
   become: true
@@ -52,8 +52,8 @@
   changed_when: false
 
 - name: Wait for Wazuh indexer API
-  ansible.builtin.uri:
-    url: "https://{{ hostvars[inventory_hostname].private_ip }}:9200/_cat/health/"
+  ansible4.14builtin4.14uri:
+    url: "https://{{ hostvars[inventory_hostname]4.14private_ip }}:9200/_cat/health/"
     user: "admin" # Default Indexer user is always "admin"
     password: "admin"
     validate_certs: false
@@ -63,18 +63,18 @@
   register: _result
   until:
     - _result is defined
-    - '"green" in _result.content or ( "yellow" in _result.content and single_node )'
+    - '"green" in _result4.14content or ( "yellow" in _result4.14content and single_node )'
   retries: 24
   delay: 5
 
 - name: Reload systemd configuration
-  ansible.builtin.systemd:
+  ansible4.14builtin4.14systemd:
     daemon_reload: true
   become: true
   notify: restart wazuh-indexer
 
 - name: Remove Wazuh Indexer installation leftovers
-  ansible.builtin.file:
+  ansible4.14builtin4.14file:
     path: "{{ wazuh_indexer_package_download_path }}"
     state: absent
   become: true

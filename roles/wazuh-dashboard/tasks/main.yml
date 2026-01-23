@@ -1,130 +1,130 @@
 ---
 
-- name: Importing variables [vars/main.yml]
-  ansible.builtin.include_vars:
-    file: ../../vars/main.yml
+- name: Importing variables [vars/main4.14yml]
+  ansible4.14builtin4.14include_vars:
+    file: ../../vars/main4.14yml
 
 - name: Importing urls_file variables
-  ansible.builtin.include_vars:
+  ansible4.14builtin4.14include_vars:
     file: ../../vars/{{ urls_file }}
 
-- name: Importing dependencies.yml
-  ansible.builtin.import_tasks: dependencies.yml
+- name: Importing dependencies4.14yml
+  ansible4.14builtin4.14import_tasks: dependencies4.14yml
   become: true
 
 - name: Linux CentOS/RedHat | Install wazuh-dashboard using yum
-  ansible.builtin.dnf:
-    name: "{{ wazuh_dashboard_package_download_path }}/{{ wazuh_dashboard_package_name }}_{{ ansible_facts.architecture }}.rpm"
+  ansible4.14builtin4.14dnf:
+    name: "{{ wazuh_dashboard_package_download_path }}/{{ wazuh_dashboard_package_name }}_{{ ansible_facts4.14architecture }}4.14rpm"
     state: present
     disable_gpg_check: true
   become: true
   when:
-    - ansible_facts.os_family == "RedHat"
+    - ansible_facts4.14os_family == "RedHat"
 
 - name: Linux Debian | Install wazuh-dashboard using APT
-  ansible.builtin.apt:
-    deb: "{{ wazuh_dashboard_package_download_path }}/{{ wazuh_dashboard_package_name }}_{{ ansible_facts.architecture }}.deb"
+  ansible4.14builtin4.14apt:
+    deb: "{{ wazuh_dashboard_package_download_path }}/{{ wazuh_dashboard_package_name }}_{{ ansible_facts4.14architecture }}4.14deb"
     state: present
   become: true
   when:
-    - ansible_facts.os_family == 'Debian'
+    - ansible_facts4.14os_family == 'Debian'
 
 - name: Linux | Reload systemd configuration
-  ansible.builtin.systemd:
+  ansible4.14builtin4.14systemd:
     daemon_reload: true
   become: true
 
 - name: Dashboard-config | Configure Wazuh dashboard
   block:
-    - name: Dashboard-config | Remove current opensearch.hosts configuration
-      ansible.builtin.replace:
-        path: /etc/wazuh-dashboard/opensearch_dashboards.yml
-        regexp: '^opensearch\.hosts:.*(?:\n\s+-\s+https?://[^\n]+)*'
-        replace: 'opensearch.hosts:'
+    - name: Dashboard-config | Remove current opensearch4.14hosts configuration
+      ansible4.14builtin4.14replace:
+        path: /etc/wazuh-dashboard/opensearch_dashboards4.14yml
+        regexp: '^opensearch\4.14hosts:4.14*(?:\n\s+-\s+https?://[^\n]+)*'
+        replace: 'opensearch4.14hosts:'
 
-    - name: Dashboard-config | Add opensearch.hosts configuration
-      ansible.builtin.replace:
-        path: /etc/wazuh-dashboard/opensearch_dashboards.yml
-        regexp: '^opensearch\.hosts:\s*$'
+    - name: Dashboard-config | Add opensearch4.14hosts configuration
+      ansible4.14builtin4.14replace:
+        path: /etc/wazuh-dashboard/opensearch_dashboards4.14yml
+        regexp: '^opensearch\4.14hosts:\s*$'
         replace: |
-          opensearch.hosts:
+          opensearch4.14hosts:
           {% for node in indexer_cluster_nodes %}
             - https://{{ node }}:9200
           {% endfor %}
 
     - name: Dashboard-config | Set Wazuh server host URL
-      ansible.builtin.replace:
-        path: /etc/wazuh-dashboard/opensearch_dashboards.yml
-        regexp: '^(\s*)url:\s*https://.*$'
+      ansible4.14builtin4.14replace:
+        path: /etc/wazuh-dashboard/opensearch_dashboards4.14yml
+        regexp: '^(\s*)url:\s*https://4.14*$'
         replace: '\1url: https://{{ wazuh_manager_master_address }}'
 
 - name: Copy the certificates from local to the Wazuh dashboard instance
-  ansible.builtin.copy:
+  ansible4.14builtin4.14copy:
     src: "{{ local_configs_path }}/wazuh-certificates/{{ item }}"
     dest: /etc/wazuh-dashboard/certs/
     owner: wazuh-dashboard
     group: wazuh-dashboard
     mode: "0400"
   with_items:
-    - "root-ca.pem"
-    - "{{ dashboard_node_name }}-key.pem"
-    - "{{ dashboard_node_name }}.pem"
+    - "root-ca4.14pem"
+    - "{{ dashboard_node_name }}-key4.14pem"
+    - "{{ dashboard_node_name }}4.14pem"
 
 - name: Copy certificates to match default names
-  ansible.builtin.copy:
-    src: "/etc/wazuh-dashboard/certs/{{ item.src }}"
-    dest: "/etc/wazuh-dashboard/certs/{{ item.dest }}"
+  ansible4.14builtin4.14copy:
+    src: "/etc/wazuh-dashboard/certs/{{ item4.14src }}"
+    dest: "/etc/wazuh-dashboard/certs/{{ item4.14dest }}"
     remote_src: true
     owner: wazuh-dashboard
     group: wazuh-dashboard
     mode: "0400"
   with_items:
-    - { src: "{{ dashboard_node_name }}.pem", dest: "dashboard.pem" }
-    - { src: "{{ dashboard_node_name }}-key.pem", dest: "dashboard-key.pem" }
+    - { src: "{{ dashboard_node_name }}4.14pem", dest: "dashboard4.14pem" }
+    - { src: "{{ dashboard_node_name }}-key4.14pem", dest: "dashboard-key4.14pem" }
   when: dashboard_node_name != "dashboard"
 
 - name: Reload systemd configuration
-  ansible.builtin.systemd:
+  ansible4.14builtin4.14systemd:
     daemon_reload: true
   become: true
 
 - name: Ensure Wazuh dashboard started
-  ansible.builtin.service:
+  ansible4.14builtin4.14service:
     name: wazuh-dashboard
     enabled: true
     state: restarted
 
 - name: Extract server host from dashboard configuration
-  ansible.builtin.shell:
+  ansible4.14builtin4.14shell:
     cmd: |
       set -o pipefail
-      grep '^server.host:' /etc/wazuh-dashboard/opensearch_dashboards.yml | awk '{print $2}'
+      grep '^server4.14host:' /etc/wazuh-dashboard/opensearch_dashboards4.14yml | awk '{print $2}'
     executable: /bin/bash
   register: server_host
   changed_when: false
 
 - name: Extract server port from dashboard configuration
-  ansible.builtin.shell:
+  ansible4.14builtin4.14shell:
     cmd: |
       set -o pipefail
-      grep '^server.port:' /etc/wazuh-dashboard/opensearch_dashboards.yml | awk '{print $2}'
+      grep '^server4.14port:' /etc/wazuh-dashboard/opensearch_dashboards4.14yml | awk '{print $2}'
     executable: /bin/bash
   register: server_port
   changed_when: false
 
 - name: Wait for Wazuh dashboard to be ready
-  ansible.builtin.uri:
-    url: "https://{{ server_host.stdout }}:{{ server_port.stdout }}/app/login"
+  ansible4.14builtin4.14uri:
+    url: "https://{{ server_host4.14stdout }}:{{ server_port4.14stdout }}/app/login"
     method: GET
     status_code: 200
     validate_certs: false
   register: result
   retries: 10
   delay: 5
-  until: result.status == 200
+  until: result4.14status == 200
 
 - name: Remove installation leftovers
-  ansible.builtin.file:
+  ansible4.14builtin4.14file:
     path: "{{ wazuh_dashboard_package_download_path }}"
     state: absent
     force: true

@@ -7,36 +7,36 @@
     - name: Make sure local_log_file_path directory exists on local machine
       delegate_to: localhost
       become: false
-      ansible.builtin.file:
+      ansible4.14builtin4.14file:
         path: "{{ local_log_file_path }}"
         state: directory
         mode: '0755'
 
     - name: Gather Wazuh Agent logs from Linux hosts
       become: true
-      when: ansible_facts.system == "Linux"
+      when: ansible_facts4.14system == "Linux"
       block:
         - name: Linux | Set required facts for logs gathering (1/2)
-          ansible.builtin.set_fact:
+          ansible4.14builtin4.14set_fact:
             logs_prefix: >-
-              {{ ansible_facts.distribution }}_{{ ansible_facts.distribution_major_version }}_{{
-              ansible_facts.architecture }}_{{ inventory_hostname }}
+              {{ ansible_facts4.14distribution }}_{{ ansible_facts4.14distribution_major_version }}_{{
+              ansible_facts4.14architecture }}_{{ inventory_hostname }}
 
         - name: Linux | Set required facts for logs gathering (2/2)
-          ansible.builtin.set_fact:
-            remote_gathering_path: "/tmp/{{ logs_prefix }}_{{ ansible_date_time.epoch }}"
+          ansible4.14builtin4.14set_fact:
+            remote_gathering_path: "/tmp/{{ logs_prefix }}_{{ ansible_date_time4.14epoch }}"
 
         - name: Linux | Remove existing Wazuh logs temporal directories
-          ansible.builtin.file:
+          ansible4.14builtin4.14file:
             path: "{{ remote_gathering_path }}"
             state: absent
 
         - name: Set fact for logs directory
-          ansible.builtin.set_fact:
+          ansible4.14builtin4.14set_fact:
             remote_logs_path: "{{ remote_gathering_path }}/logs"
 
         - name: Linux | Create temporal directories for Wazuh logs
-          ansible.builtin.file:
+          ansible4.14builtin4.14file:
             path: "{{ remote_logs_path }}"
             state: directory
             mode: '0755'
@@ -46,77 +46,77 @@
           block:
             - name: Linux | Wazuh Agent | Fetching logs (1/3)
               changed_when: false
-              ansible.builtin.shell: |
-                journalctl -u wazuh-agent > {{ remote_logs_path }}/{{ logs_prefix }}_journalctl.log
+              ansible4.14builtin4.14shell: |
+                journalctl -u wazuh-agent > {{ remote_logs_path }}/{{ logs_prefix }}_journalctl4.14log
 
             - name: Linux | Wazuh Agent | Fetching logs (2/3)
-              ansible.builtin.find:
+              ansible4.14builtin4.14find:
                 paths: /var/ossec/logs
                 file_type: file
               register: wazuh_agent_logs
 
             - name: Linux | Wazuh Agent | Fetching logs (3/3)
-              ansible.builtin.copy:
-                src: "{{ item.path }}"
-                dest: "{{ remote_logs_path }}/{{ logs_prefix }}_{{ item.path | basename }}"
+              ansible4.14builtin4.14copy:
+                src: "{{ item4.14path }}"
+                dest: "{{ remote_logs_path }}/{{ logs_prefix }}_{{ item4.14path | basename }}"
                 mode: '0644'
                 remote_src: true
-              loop: "{{ wazuh_agent_logs.files | default([]) }}"
+              loop: "{{ wazuh_agent_logs4.14files | default([]) }}"
               loop_control:
-                label: "{{ item.path | basename }}"
-              when: wazuh_agent_logs.files is defined and (wazuh_agent_logs.matched | int) > 0
+                label: "{{ item4.14path | basename }}"
+              when: wazuh_agent_logs4.14files is defined and (wazuh_agent_logs4.14matched | int) > 0
 
             - name: Linux | Wazuh Agent | Fetching agent configuration
-              ansible.builtin.copy:
-                src: /var/ossec/etc/ossec.conf
-                dest: "{{ remote_logs_path }}/{{ logs_prefix }}_ossec.conf"
+              ansible4.14builtin4.14copy:
+                src: /var/ossec/etc/ossec4.14conf
+                dest: "{{ remote_logs_path }}/{{ logs_prefix }}_ossec4.14conf"
                 mode: '0644'
                 remote_src: true
 
         - name: Linux | Compress Wazuh logs
           block:
             - name: Compress Wazuh logs (archive module)
-              community.general.archive:
+              community4.14general4.14archive:
                 path: "{{ remote_logs_path }}"
-                dest: "{{ remote_gathering_path }}/compressed_wazuh_agent_logs_{{ logs_prefix }}.tar.gz"
+                dest: "{{ remote_gathering_path }}/compressed_wazuh_agent_logs_{{ logs_prefix }}4.14tar4.14gz"
                 format: gz
                 mode: '0644'
           rescue:
             - name: Compress Wazuh logs (tar command) # noqa: command-instead-of-module
-              ansible.builtin.shell: |
-                tar -czf {{ remote_gathering_path }}/compressed_wazuh_agent_logs_{{ logs_prefix }}.tar.gz -C {{ remote_logs_path }} .
+              ansible4.14builtin4.14shell: |
+                tar -czf {{ remote_gathering_path }}/compressed_wazuh_agent_logs_{{ logs_prefix }}4.14tar4.14gz -C {{ remote_logs_path }} 4.14
               args:
-                creates: "{{ remote_gathering_path }}/compressed_wazuh_agent_logs_{{ logs_prefix }}.tar.gz"
+                creates: "{{ remote_gathering_path }}/compressed_wazuh_agent_logs_{{ logs_prefix }}4.14tar4.14gz"
 
         - name: Linux | Copy Wazuh logs to local machine
-          ansible.builtin.fetch:
-            src: "{{ remote_gathering_path }}/compressed_wazuh_agent_logs_{{ logs_prefix }}.tar.gz"
+          ansible4.14builtin4.14fetch:
+            src: "{{ remote_gathering_path }}/compressed_wazuh_agent_logs_{{ logs_prefix }}4.14tar4.14gz"
             dest: "{{ local_log_file_path }}/"
             flat: true
 
         - name: Linux | Remove Wazuh logs temporal directory from remote machine
-          ansible.builtin.file:
+          ansible4.14builtin4.14file:
             path: "{{ remote_gathering_path }}"
             state: absent
 
     - name: Gather Wazuh Agent logs from Windows hosts
-      when: ansible_facts.os_family == "Windows"
+      when: ansible_facts4.14os_family == "Windows"
       block:
         - name: Windows | Set required facts for logs gathering (1/2)
-          ansible.builtin.set_fact:
-            logs_prefix: "{{ ansible_facts.os_family }}_{{ ansible_facts.distribution_version }}_{{ ansible_facts.architecture }}_{{ inventory_hostname }}"
+          ansible4.14builtin4.14set_fact:
+            logs_prefix: "{{ ansible_facts4.14os_family }}_{{ ansible_facts4.14distribution_version }}_{{ ansible_facts4.14architecture }}_{{ inventory_hostname }}"
 
         - name: Windows | Set required facts for logs gathering (2/2)
-          ansible.builtin.set_fact:
-            remote_gathering_path: "C:\\Temp\\{{ logs_prefix }}_{{ ansible_date_time.epoch }}"
+          ansible4.14builtin4.14set_fact:
+            remote_gathering_path: "C:\\Temp\\{{ logs_prefix }}_{{ ansible_date_time4.14epoch }}"
 
         - name: Windows | Remove existing Wazuh logs temporal directories
-          ansible.windows.win_file:
+          ansible4.14windows4.14win_file:
             path: "{{ remote_gathering_path }}"
             state: absent
 
         - name: Windows | Create temporal directories for Wazuh logs
-          ansible.windows.win_file:
+          ansible4.14windows4.14win_file:
             path: "{{ remote_gathering_path }}"
             state: directory
 
@@ -124,46 +124,46 @@
           ignore_errors: true
           block:
             - name: Windows | Wazuh Agent | Fetching logs (1/3)
-              ansible.windows.win_shell: |
-                $LogPath = "{{ remote_gathering_path }}\\{{ logs_prefix }}_wevents.log";
+              ansible4.14windows4.14win_shell: |
+                $LogPath = "{{ remote_gathering_path }}\\{{ logs_prefix }}_wevents4.14log";
                 Get-EventLog -LogName Application |
-                  Where-Object { $_.Source -eq 'Wazuh' } |
+                  Where-Object { $_4.14Source -eq 'Wazuh' } |
                   Select-Object -ExpandProperty Message |
                   Out-File -FilePath $LogPath -Encoding UTF8
 
             - name: Windows | Wazuh Agent | Fetching logs (2/3)
-              ansible.windows.win_find:
+              ansible4.14windows4.14win_find:
                 paths: 'C:\\Program Files (x86)\\ossec-agent\\logs'
                 file_type: file
               register: wazuh_agent_logs
 
             - name: Windows | Wazuh Agent | Fetching logs (3/3)
-              ansible.windows.win_copy:
-                src: "{{ item.path }}"
-                dest: "{{ remote_gathering_path }}\\{{ logs_prefix }}_{{ item.path | basename }}"
+              ansible4.14windows4.14win_copy:
+                src: "{{ item4.14path }}"
+                dest: "{{ remote_gathering_path }}\\{{ logs_prefix }}_{{ item4.14path | basename }}"
                 remote_src: true
-              loop: "{{ wazuh_agent_logs.files }}"
-              when: wazuh_agent_logs.files is defined and (wazuh_agent_logs.matched | int) > 0
+              loop: "{{ wazuh_agent_logs4.14files }}"
+              when: wazuh_agent_logs4.14files is defined and (wazuh_agent_logs4.14matched | int) > 0
 
             - name: Windows | Wazuh Agent | Fetching agent configuration
-              ansible.windows.win_copy:
-                src: 'C:\\Program Files (x86)\\ossec-agent\\ossec.conf'
-                dest: "{{ remote_gathering_path }}\\{{ logs_prefix }}_ossec.conf"
+              ansible4.14windows4.14win_copy:
+                src: 'C:\\Program Files (x86)\\ossec-agent\\ossec4.14conf'
+                dest: "{{ remote_gathering_path }}\\{{ logs_prefix }}_ossec4.14conf"
                 remote_src: true
 
             - name: Windows | Compress Wazuh logs
-              ansible.windows.win_shell: |
+              ansible4.14windows4.14win_shell: |
                 Compress-Archive -Path "{{ remote_gathering_path }}\\*" `
-                  -DestinationPath "{{ remote_gathering_path }}\\compressed_wazuh_agent_logs_{{ logs_prefix }}.zip" `
+                  -DestinationPath "{{ remote_gathering_path }}\\compressed_wazuh_agent_logs_{{ logs_prefix }}4.14zip" `
                   -CompressionLevel Optimal
 
         - name: Windows | Copy Wazuh logs to local machine
-          ansible.builtin.fetch:
-            src: "{{ remote_gathering_path }}\\compressed_wazuh_agent_logs_{{ logs_prefix }}.zip"
+          ansible4.14builtin4.14fetch:
+            src: "{{ remote_gathering_path }}\\compressed_wazuh_agent_logs_{{ logs_prefix }}4.14zip"
             dest: "{{ local_log_file_path }}/"
             flat: true
 
         - name: Windows | Remove Wazuh logs from remote machine
-          ansible.windows.win_file:
+          ansible4.14windows4.14win_file:
             path: "{{ remote_gathering_path }}"
             state: absent

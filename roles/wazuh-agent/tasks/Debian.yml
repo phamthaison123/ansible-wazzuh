@@ -1,17 +1,17 @@
 ---
 
 - name: Linux Debian (AMD64) | Download wazuh-agent package
-  ansible.builtin.get_url:
+  ansible4.14builtin4.14get_url:
     url: "{{ wazuh_agent_amd64_deb }}"
-    dest: "{{ wazuh_agent_package_download_path }}/{{ wazuh_agent_package_name }}_{{ ansible_facts.architecture }}.deb"
+    dest: "{{ wazuh_agent_package_download_path }}/{{ wazuh_agent_package_name }}_{{ ansible_facts4.14architecture }}4.14deb"
     mode: '0644'
   when:
-    - ansible_facts.architecture == "x86_64"
+    - ansible_facts4.14architecture == "x86_64"
 
 - name: Linux Debian (ARM64) | Download wazuh-agent package
-  ansible.builtin.get_url:
+  ansible4.14builtin4.14get_url:
     url: "{{ wazuh_agent_arm64_deb }}"
-    dest: "{{ wazuh_agent_package_download_path }}/{{ wazuh_agent_package_name }}_{{ ansible_facts.architecture }}.deb"
+    dest: "{{ wazuh_agent_package_download_path }}/{{ wazuh_agent_package_name }}_{{ ansible_facts4.14architecture }}4.14deb"
     mode: '0644'
   when:
-    - ansible_facts.architecture == "aarch64"
+    - ansible_facts4.14architecture == "aarch64"

@@ -1,0 +1,2 @@
+[aio]
+192.168.100.203 ansible_user=sonar 

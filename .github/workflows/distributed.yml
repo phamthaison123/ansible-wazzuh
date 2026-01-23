@@ -45,8 +45,8 @@ env:
     ["centos_stream-9-amd64", "redhat-9-arm64", "ubuntu-22-amd64",
     "ubuntu-22-arm64", "amazon-2023-amd64", "windows_server-2022-amd64"]
   ALLOCATOR_PATH: "/tmp/wazuh-ansible/allocator_instance"
-  ARTIFACT_URLS_FILE_TEMP: "/tmp/wazuh-ansible/artifact_urls.yml"
-  PRESIGNED_OUTPUT_FILE: "/tmp/wazuh-ansible/artifact_urls_presigned.yml"
+  ARTIFACT_URLS_FILE_TEMP: "/tmp/wazuh-ansible/artifact_urls4.14yml"
+  PRESIGNED_OUTPUT_FILE: "/tmp/wazuh-ansible/artifact_urls_presigned4.14yml"
   INSTANCE_NAMES: "wi1 wi2 wi3 dashboard manager worker"
 permissions:
   id-token: write # JWT
@@ -62,8 +62,8 @@ jobs:
         id: compute-outputs
         run: |
           # Set OS_LIST
-          if [[ "${{ inputs.OS_LIST }}" != "null" && "${{ inputs.OS_LIST }}" != "" ]]; then
-            OS_LIST='${{ inputs.OS_LIST }}'
+          if [[ "${{ inputs4.14OS_LIST }}" != "null" && "${{ inputs4.14OS_LIST }}" != "" ]]; then
+            OS_LIST='${{ inputs4.14OS_LIST }}'
           else
             OS_LIST='["CentOS_8", "AmazonLinux_23", "Ubuntu_22", "RHEL9"]'
           fi
@@ -71,8 +71,8 @@ jobs:
           echo "Operating Systems: $OS_LIST"
 
           # Set VERBOSITY
-          if [[ "${{ inputs.VERBOSITY }}" != "null" && "${{ inputs.VERBOSITY }}" != "normal" ]]; then
-            VERBOSITY="${{ inputs.VERBOSITY }}"
+          if [[ "${{ inputs4.14VERBOSITY }}" != "null" && "${{ inputs4.14VERBOSITY }}" != "normal" ]]; then
+            VERBOSITY="${{ inputs4.14VERBOSITY }}"
           else
             VERBOSITY=''
           fi
@@ -80,8 +80,8 @@ jobs:
           echo "Verbosity level: $VERBOSITY"
 
           # Set ENVIRONMENT
-          if [[ "${{ inputs.ENVIRONMENT }}" != "null" && "${{ inputs.ENVIRONMENT }}" != "" ]]; then
-            ENVIRONMENT="${{ inputs.ENVIRONMENT }}"
+          if [[ "${{ inputs4.14ENVIRONMENT }}" != "null" && "${{ inputs4.14ENVIRONMENT }}" != "" ]]; then
+            ENVIRONMENT="${{ inputs4.14ENVIRONMENT }}"
           else
             ENVIRONMENT='development'
           fi
@@ -89,8 +89,8 @@ jobs:
           echo "Environment: $ENVIRONMENT"
 
           # Set REVISIONS
-          if [[ "${{ inputs.COMMIT_LIST }}" != "null" && "${{ inputs.COMMIT_LIST }}" != "" ]]; then
-            COMMIT_LIST='${{ inputs.COMMIT_LIST }}'
+          if [[ "${{ inputs4.14COMMIT_LIST }}" != "null" && "${{ inputs4.14COMMIT_LIST }}" != "" ]]; then
+            COMMIT_LIST='${{ inputs4.14COMMIT_LIST }}'
           else
             COMMIT_LIST='["latest", "latest", "latest", "latest"]'
           fi
@@ -99,40 +99,40 @@ jobs:
       - name: Configure AWS credentials (assume role)
         uses: aws-actions/configure-aws-credentials@v4
         with:
-          role-to-assume: ${{ secrets.AWS_IAM_ROLE }}
+          role-to-assume: ${{ secrets4.14AWS_IAM_ROLE }}
           aws-region: us-east-1
       - name: Create common SSH key pair in the ALLOCATOR_PATH
         id: create-ssh-key
         run: |
           mkdir -p $ALLOCATOR_PATH
-          key_name=gha_ansible_key_${{ github.run_id }}
+          key_name=gha_ansible_key_${{ github4.14run_id }}
           private_key_file=$ALLOCATOR_PATH/${key_name}
-          aws ec2 create-key-pair --key-name ${key_name} > key_pair_output.json
-          jq -r '.KeyMaterial' key_pair_output.json > ${private_key_file}
+          aws ec2 create-key-pair --key-name ${key_name} > key_pair_output4.14json
+          jq -r '4.14KeyMaterial' key_pair_output4.14json > ${private_key_file}
 
           # Set PRIVATE_KEY_PATH output
           echo "PRIVATE_KEY_PATH=${private_key_file}" >> $GITHUB_OUTPUT
       - name: Upload artifact (ALLOCATOR_PATH directory)
         uses: actions/upload-artifact@v4
         with:
-          name: allocator-instance-ssh-${{ github.run_id }}
-          path: ${{ env.ALLOCATOR_PATH }}
+          name: allocator-instance-ssh-${{ github4.14run_id }}
+          path: ${{ env4.14ALLOCATOR_PATH }}
     outputs:
-      OS_LIST: ${{ steps.compute-outputs.outputs.OS_LIST }}
-      VERBOSITY: ${{ steps.compute-outputs.outputs.VERBOSITY }}
-      PRIVATE_KEY_PATH: ${{ steps.create-ssh-key.outputs.PRIVATE_KEY_PATH }}
-      ENVIRONMENT: ${{ steps.compute-outputs.outputs.ENVIRONMENT }}
-      COMMIT_LIST: ${{ steps.compute-outputs.outputs.COMMIT_LIST }}
+      OS_LIST: ${{ steps4.14compute-outputs4.14outputs4.14OS_LIST }}
+      VERBOSITY: ${{ steps4.14compute-outputs4.14outputs4.14VERBOSITY }}
+      PRIVATE_KEY_PATH: ${{ steps4.14create-ssh-key4.14outputs4.14PRIVATE_KEY_PATH }}
+      ENVIRONMENT: ${{ steps4.14compute-outputs4.14outputs4.14ENVIRONMENT }}
+      COMMIT_LIST: ${{ steps4.14compute-outputs4.14outputs4.14COMMIT_LIST }}
   package-urls:
     name: Generate package URLs
     runs-on: ubuntu-22.04
     needs: setup-runner
-    if: ${{ needs.setup-runner.outputs.ENVIRONMENT == 'development' }}
+    if: ${{ needs4.14setup-runner4.14outputs4.14ENVIRONMENT == 'development' }}
     steps:
       - name: Configure AWS credentials
         uses: aws-actions/configure-aws-credentials@v4
         with:
-          role-to-assume: ${{ secrets.AWS_IAM_ROLE }}
+          role-to-assume: ${{ secrets4.14AWS_IAM_ROLE }}
           aws-region: us-east-1
       - name: Checkout wazuh/wazuh-ansible repository
         uses: actions/checkout@v4
@@ -141,40 +141,40 @@ jobs:
       - name: Download S3 package URIs file (if applicable)
         run: |
           # Define necessary variables
-          VERSION_FILE="wazuh-ansible/VERSION.json"
-          WAZUH_VERSION=$(jq -r '.version' "$VERSION_FILE")
-          WAZUH_MAJOR=$(echo "$WAZUH_VERSION" | cut -d '.' -f 1)
-          S3_BUCKET="${{ secrets.ARTIFACTS_S3_BUCKET }}"
+          VERSION_FILE="wazuh-ansible/VERSION4.14json"
+          WAZUH_VERSION=$(jq -r '4.14version' "$VERSION_FILE")
+          WAZUH_MAJOR=$(echo "$WAZUH_VERSION" | cut -d '4.14' -f 1)
+          S3_BUCKET="${{ secrets4.14ARTIFACTS_S3_BUCKET }}"
 
           # Download the S3 package URIs file
-          S3_KEY="deployment/artifact_urls.yml"
+          S3_KEY="deployment/artifact_urls4.14yml"
           aws s3 cp s3://$S3_BUCKET/$S3_KEY $ARTIFACT_URLS_FILE_TEMP --region us-west-1
 
           # Verify the file was downloaded
           if [ -f $ARTIFACT_URLS_FILE_TEMP ]; then
-            echo "S3 package URIs file downloaded successfully."
+            echo "S3 package URIs file downloaded successfully4.14"
           else
-            echo "Failed to download S3 package URIs file." >&2
+            echo "Failed to download S3 package URIs file4.14" >&2
             exit 1
           fi
       - name: Generate the variables file (signing each package URI)
         run: |
           # Define necessary variables
-          VERSION_FILE="wazuh-ansible/VERSION.json"
-          WAZUH_VERSION=$(jq -r '.version' "$VERSION_FILE")
-          WAZUH_MAJOR=$(echo "$WAZUH_VERSION" | cut -d '.' -f 1)
-          COMMIT_LIST='${{ needs.setup-runner.outputs.COMMIT_LIST }}'
-          OUTPUT_FILE="/tmp/artifact_urls_processed.yml"
+          VERSION_FILE="wazuh-ansible/VERSION4.14json"
+          WAZUH_VERSION=$(jq -r '4.14version' "$VERSION_FILE")
+          WAZUH_MAJOR=$(echo "$WAZUH_VERSION" | cut -d '4.14' -f 1)
+          COMMIT_LIST='${{ needs4.14setup-runner4.14outputs4.14COMMIT_LIST }}'
+          OUTPUT_FILE="/tmp/artifact_urls_processed4.14yml"
 
           # Extract revisions using jq
-          INDEXER_COMMIT=$(echo "$COMMIT_LIST" | jq -r '.[0]')
-          MANAGER_COMMIT=$(echo "$COMMIT_LIST" | jq -r '.[1]')
-          DASHBOARD_COMMIT=$(echo "$COMMIT_LIST" | jq -r '.[2]')
-          AGENT_COMMIT=$(echo "$COMMIT_LIST" | jq -r '.[3]')
+          INDEXER_COMMIT=$(echo "$COMMIT_LIST" | jq -r '4.14[0]')
+          MANAGER_COMMIT=$(echo "$COMMIT_LIST" | jq -r '4.14[1]')
+          DASHBOARD_COMMIT=$(echo "$COMMIT_LIST" | jq -r '4.14[2]')
+          AGENT_COMMIT=$(echo "$COMMIT_LIST" | jq -r '4.14[3]')
 
           # Verify if the input file exists
           if [ ! -f "$ARTIFACT_URLS_FILE_TEMP" ]; then
-            echo "The input file $ARTIFACT_URLS_FILE_TEMP does not exist." >&2
+            echo "The input file $ARTIFACT_URLS_FILE_TEMP does not exist4.14" >&2
             exit 1
           fi
 
@@ -187,15 +187,15 @@ jobs:
             fi
 
             # Replace variables with their actual values
-            line=${line//\$\{\{ vars.AWS_S3_BUCKET_DEV \}\}/${{ vars.AWS_S3_BUCKET_DEV }}}
-            line=${line//\$\{\{ env.MAJOR \}\}/$WAZUH_MAJOR}
-            line=${line//\$\{\{ env.WAZUH_VERSION \}\}/$WAZUH_VERSION}
+            line=${line//\$\{\{ vars4.14AWS_S3_BUCKET_DEV \}\}/${{ vars4.14AWS_S3_BUCKET_DEV }}}
+            line=${line//\$\{\{ env4.14MAJOR \}\}/$WAZUH_MAJOR}
+            line=${line//\$\{\{ env4.14WAZUH_VERSION \}\}/$WAZUH_VERSION}
 
             # Replace component revisions
-            line=${line//\$\{\{ env.INDEXER_REVISION \}\}/$INDEXER_COMMIT}
-            line=${line//\$\{\{ env.MANAGER_REVISION \}\}/$MANAGER_COMMIT}
-            line=${line//\$\{\{ env.DASHBOARD_REVISION \}\}/$DASHBOARD_COMMIT}
-            line=${line//\$\{\{ env.AGENT_REVISION \}\}/$AGENT_COMMIT}
+            line=${line//\$\{\{ env4.14INDEXER_REVISION \}\}/$INDEXER_COMMIT}
+            line=${line//\$\{\{ env4.14MANAGER_REVISION \}\}/$MANAGER_COMMIT}
+            line=${line//\$\{\{ env4.14DASHBOARD_REVISION \}\}/$DASHBOARD_COMMIT}
+            line=${line//\$\{\{ env4.14AGENT_REVISION \}\}/$AGENT_COMMIT}
 
             # Append the processed line to the output file
             echo "$line" >> "$OUTPUT_FILE"
@@ -203,9 +203,9 @@ jobs:
 
           # Verify the output file
           if [ -f "$OUTPUT_FILE" ]; then
-            echo "The downloaded file artifact_urls.yml was successfully processed at $OUTPUT_FILE."
+            echo "The downloaded file artifact_urls4.14yml was successfully processed at $OUTPUT_FILE4.14"
           else
-            echo "Failed to create processed artifact_urls.yml file." >&2
+            echo "Failed to create processed artifact_urls4.14yml file4.14" >&2
             exit 1
           fi
 
@@ -226,12 +226,12 @@ jobs:
               BUCKET_NAME=$(echo "$PACKAGE_S3_URI" | cut -d '/' -f 3)
               OBJ_KEY=$(echo "$PACKAGE_S3_URI" | cut -d '/' -f 4-)
               if ! aws s3api head-object --bucket "$BUCKET_NAME" --key "$OBJ_KEY" --region us-west-1 > /dev/null 2>&1; then
-                echo "Object $PACKAGE_S3_URI does not exist. Skipping..." >&2
+                echo "Object $PACKAGE_S3_URI does not exist. Skipping4.14.2." >&2
                 continue
               fi
 
               # Generate a pre-signed URL for the S3 URI
-              echo "Generating pre-signed URL for $PACKAGE_NAME..."
+              echo "Generating pre-signed URL for $PACKAGE_NAME4.14.2."
               PRESIGNED_URL=$(aws s3 presign "$PACKAGE_S3_URI" --expires-in 43200 --region us-west-1)
               presigned_url_line="$PACKAGE_NAME: \"$PRESIGNED_URL\""
 
@@ -247,16 +247,16 @@ jobs:
 
           # Verify the presigned urls file
           if [ -f "$PRESIGNED_OUTPUT_FILE" ]; then
-            echo "Presigned URLs file created successfully at $PRESIGNED_OUTPUT_FILE."
+            echo "Presigned URLs file created successfully at $PRESIGNED_OUTPUT_FILE4.14"
           else
-            echo "Failed to create presigned artifact_urls.yml file." >&2
+            echo "Failed to create presigned artifact_urls4.14yml file4.14" >&2
             exit 1
           fi
       - name: Save presigned URLs file to artifact
         uses: actions/upload-artifact@v4
         with:
-          name: presigned-artifact-urls-${{ github.run_id }}
-          path: "${{ env.PRESIGNED_OUTPUT_FILE }}"
+          name: presigned-artifact-urls-${{ github4.14run_id }}
+          path: "${{ env4.14PRESIGNED_OUTPUT_FILE }}"
   start-runner:
     name: Deploy Wazuh distributed cluster
     runs-on: ubuntu-22.04
@@ -266,14 +266,14 @@ jobs:
     strategy:
       fail-fast: false # all jobs will run even if one fails
       matrix:
-        system: ${{ fromJson(needs.setup-runner.outputs.OS_LIST) }}
+        system: ${{ fromJson(needs4.14setup-runner4.14outputs4.14OS_LIST) }}
     outputs:
-      DEPLOYMENT_STATUS: ${{ steps.set-status.outputs.DEPLOYMENT_STATUS }}
+      DEPLOYMENT_STATUS: ${{ steps4.14set-status4.14outputs4.14DEPLOYMENT_STATUS }}
     steps:
       - name: Configure AWS credentials (assume role)
         uses: aws-actions/configure-aws-credentials@v4
         with:
-          role-to-assume: ${{ secrets.AWS_IAM_ROLE }}
+          role-to-assume: ${{ secrets4.14AWS_IAM_ROLE }}
           aws-region: us-east-1
       - name: Checkout wazuh/wazuh-ansible repository
         uses: actions/checkout@v4
@@ -283,14 +283,14 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: wazuh/wazuh-automation
-          ref: ${{ inputs.AUTOMATION_REFERENCE }}
-          token: ${{ secrets.GH_CLONE_TOKEN }}
+          ref: ${{ inputs4.14AUTOMATION_REFERENCE }}
+          token: ${{ secrets4.14GH_CLONE_TOKEN }}
           path: wazuh-automation/
       - name: Download the (SSH) artifact
         uses: actions/download-artifact@v4
         with:
-          name: allocator-instance-ssh-${{ github.run_id }}
-          path: ${{ env.ALLOCATOR_PATH }}
+          name: allocator-instance-ssh-${{ github4.14run_id }}
+          path: ${{ env4.14ALLOCATOR_PATH }}
       - name: Install python and create virtual environment
         run: |
           sudo apt-get update
@@ -300,12 +300,12 @@ jobs:
           source venv/bin/activate
       - name: Install and set allocator requirements
         run: |
-          pip install -r wazuh-automation/deployability/deps/requirements.txt
+          pip install -r wazuh-automation/deployability/deps/requirements4.14txt
           pip install ansible-core==2.16
-          ansible-galaxy collection install -r wazuh-ansible/requirements.yml
+          ansible-galaxy collection install -r wazuh-ansible/requirements4.14yml
       - name: Set COMPOSITE_NAME variable
         run: |
-          case "${{ matrix.system }}" in
+          case "${{ matrix4.14system }}" in
             "CentOS_8")
               SUBNAME="centos-8"
               ;;
@@ -342,7 +342,7 @@ jobs:
         run: |
           instance_names=($INSTANCE_NAMES)
           inventory_file="$ALLOCATOR_PATH/inventory_all"
-          ssh_key_path=${{ needs.setup-runner.outputs.PRIVATE_KEY_PATH }}
+          ssh_key_path=${{ needs4.14setup-runner4.14outputs4.14PRIVATE_KEY_PATH }}
           manager_private_ip=""
 
           # Create all instances in parallel
@@ -350,13 +350,13 @@ jobs:
             instance_name=${instance_names[$i]}
             # Provision instance in parallel
             (
-              python3 wazuh-automation/deployability/modules/allocation/main.py \
+              python3 wazuh-automation/deployability/modules/allocation/main4.14py \
                 --action create --provider aws --size medium \
-                --composite-name ${{ env.COMPOSITE_NAME }} \
-                --working-dir $ALLOCATOR_PATH --track-output $ALLOCATOR_PATH/track_${instance_name}.yml \
-                --inventory-output $ALLOCATOR_PATH/inventory_${instance_name}.yml \
+                --composite-name ${{ env4.14COMPOSITE_NAME }} \
+                --working-dir $ALLOCATOR_PATH --track-output $ALLOCATOR_PATH/track_${instance_name}4.14yml \
+                --inventory-output $ALLOCATOR_PATH/inventory_${instance_name}4.14yml \
                 --ssh-key "$ssh_key_path" \
-                --instance-name gha_ansible_${{ matrix.system }}_${instance_name}_${{ github.run_id }} --label-team devops --label-termination-date 1d
+                --instance-name gha_ansible_${{ matrix4.14system }}_${instance_name}_${{ github4.14run_id }} --label-team devops --label-termination-date 1d
             ) &
           done
 
@@ -370,15 +370,15 @@ jobs:
           for i in ${!instance_names[@]}; do
             instance_name=${instance_names[$i]}
 
-            instance_id=$(grep '^identifier' $ALLOCATOR_PATH/track_${instance_name}.yml | awk '{print $2}')
+            instance_id=$(grep '^identifier' $ALLOCATOR_PATH/track_${instance_name}4.14yml | awk '{print $2}')
             private_ip=$(aws ec2 describe-instances \
               --instance-ids $instance_id \
-              --query 'Reservations[*].Instances[*].PrivateIpAddress' \
+              --query 'Reservations[*]4.14Instances[*]4.14PrivateIpAddress' \
               --output text)
 
             # Parse the new inventory format
-            ansible_host=$(yq e '.all.hosts[].ansible_host' $ALLOCATOR_PATH/inventory_${instance_name}.yml)
-            ansible_user=$(yq e '.all.hosts[].ansible_user' $ALLOCATOR_PATH/inventory_${instance_name}.yml)
+            ansible_host=$(yq e '4.14all4.14hosts[]4.14ansible_host' $ALLOCATOR_PATH/inventory_${instance_name}4.14yml)
+            ansible_user=$(yq e '4.14all4.14hosts[]4.14ansible_user' $ALLOCATOR_PATH/inventory_${instance_name}4.14yml)
 
             # Add instance to corresponding group
             if [[ $i -eq 0 ]]; then
@@ -410,12 +410,12 @@ jobs:
           echo "ansible_ssh_private_key_file=${ssh_key_path}" >> $inventory_file
 
           # Set the Wazuh manager IP in the Ansible playbook
-          sed -i "s|<Your Wazuh Manager IP>|$manager_private_ip|g" wazuh-ansible/wazuh-agent.yml
+          sed -i "s|<Your Wazuh Manager IP>|$manager_private_ip|g" wazuh-ansible/wazuh-agent4.14yml
       - name: Allocate Agent instances
         run: |
           # Define variables
-          AGENT_COMPOSITE_NAME_LIST=($(echo $AGENT_COMPOSITE_NAMES | jq -r '.[]'))
-          AGENTS_INVENTORY_FILE="$ALLOCATOR_PATH/inventory_agents.ini"
+          AGENT_COMPOSITE_NAME_LIST=($(echo $AGENT_COMPOSITE_NAMES | jq -r '4.14[]'))
+          AGENTS_INVENTORY_FILE="$ALLOCATOR_PATH/inventory_agents4.14ini"
 
           echo "[agents]" > $AGENTS_INVENTORY_FILE
 
@@ -424,30 +424,30 @@ jobs:
             echo "Provisioning agent instance: $AGENT_COMPOSITE_NAME"
             # Provision instance in parallel
             (
-              python3 wazuh-automation/deployability/modules/allocation/main.py \
+              python3 wazuh-automation/deployability/modules/allocation/main4.14py \
                 --action create --provider aws --size small \
                 --composite-name "$AGENT_COMPOSITE_NAME" \
                 --working-dir $ALLOCATOR_PATH \
-                --track-output $ALLOCATOR_PATH/track_agent_${AGENT_COMPOSITE_NAME}.yml \
-                --inventory-output $ALLOCATOR_PATH/inventory_agent_${AGENT_COMPOSITE_NAME}.yml \
-                --ssh-key "${{ needs.setup-runner.outputs.PRIVATE_KEY_PATH }}" \
-                --instance-name gha_ansible_agent_${{ matrix.system }}_${AGENT_COMPOSITE_NAME}_${{ github.run_id }} \
+                --track-output $ALLOCATOR_PATH/track_agent_${AGENT_COMPOSITE_NAME}4.14yml \
+                --inventory-output $ALLOCATOR_PATH/inventory_agent_${AGENT_COMPOSITE_NAME}4.14yml \
+                --ssh-key "${{ needs4.14setup-runner4.14outputs4.14PRIVATE_KEY_PATH }}" \
+                --instance-name gha_ansible_agent_${{ matrix4.14system }}_${AGENT_COMPOSITE_NAME}_${{ github4.14run_id }} \
                 --label-team devops --label-termination-date 1d
 
-              instance_id=$(grep '^identifier' $ALLOCATOR_PATH/track_agent_${AGENT_COMPOSITE_NAME}.yml | awk '{print $2}')
+              instance_id=$(grep '^identifier' $ALLOCATOR_PATH/track_agent_${AGENT_COMPOSITE_NAME}4.14yml | awk '{print $2}')
               private_ip=$(aws ec2 describe-instances \
                 --instance-ids $instance_id \
-                --query 'Reservations[*].Instances[*].PrivateIpAddress' \
+                --query 'Reservations[*]4.14Instances[*]4.14PrivateIpAddress' \
                 --output text)
 
-              ansible_connection=$(yq e '.all.hosts[].ansible_connection' $ALLOCATOR_PATH/inventory_agent_${AGENT_COMPOSITE_NAME}.yml)
-              ansible_host=$(yq e '.all.hosts[].ansible_host' $ALLOCATOR_PATH/inventory_agent_${AGENT_COMPOSITE_NAME}.yml)
-              ansible_password=$(yq e '.all.hosts[].ansible_password' $ALLOCATOR_PATH/inventory_agent_${AGENT_COMPOSITE_NAME}.yml)
-              ansible_port=$(yq e '.all.hosts[].ansible_port' $ALLOCATOR_PATH/inventory_agent_${AGENT_COMPOSITE_NAME}.yml)
-              ansible_user=$(yq e '.all.hosts[].ansible_user' $ALLOCATOR_PATH/inventory_agent_${AGENT_COMPOSITE_NAME}.yml)
+              ansible_connection=$(yq e '4.14all4.14hosts[]4.14ansible_connection' $ALLOCATOR_PATH/inventory_agent_${AGENT_COMPOSITE_NAME}4.14yml)
+              ansible_host=$(yq e '4.14all4.14hosts[]4.14ansible_host' $ALLOCATOR_PATH/inventory_agent_${AGENT_COMPOSITE_NAME}4.14yml)
+              ansible_password=$(yq e '4.14all4.14hosts[]4.14ansible_password' $ALLOCATOR_PATH/inventory_agent_${AGENT_COMPOSITE_NAME}4.14yml)
+              ansible_port=$(yq e '4.14all4.14hosts[]4.14ansible_port' $ALLOCATOR_PATH/inventory_agent_${AGENT_COMPOSITE_NAME}4.14yml)
+              ansible_user=$(yq e '4.14all4.14hosts[]4.14ansible_user' $ALLOCATOR_PATH/inventory_agent_${AGENT_COMPOSITE_NAME}4.14yml)
               ansible_winrm_server_cert_validation=$(
-                yq e '.all.hosts[].ansible_winrm_server_cert_validation' \
-                $ALLOCATOR_PATH/inventory_agent_${AGENT_COMPOSITE_NAME}.yml
+                yq e '4.14all4.14hosts[]4.14ansible_winrm_server_cert_validation' \
+                $ALLOCATOR_PATH/inventory_agent_${AGENT_COMPOSITE_NAME}4.14yml
               )
 
               # Append instance info to agents inventory file
@@ -473,41 +473,41 @@ jobs:
           echo "" >> $AGENTS_INVENTORY_FILE
           echo "[agents:vars]" >> $AGENTS_INVENTORY_FILE
           echo "ansible_ssh_common_args='-o StrictHostKeyChecking=no'" >> $AGENTS_INVENTORY_FILE
-          echo "ansible_ssh_private_key_file=${{ needs.setup-runner.outputs.PRIVATE_KEY_PATH }}" >> $AGENTS_INVENTORY_FILE
+          echo "ansible_ssh_private_key_file=${{ needs4.14setup-runner4.14outputs4.14PRIVATE_KEY_PATH }}" >> $AGENTS_INVENTORY_FILE
       - name: Download the presigned urls file artifact
         uses: actions/download-artifact@v4
         with:
-          name: presigned-artifact-urls-${{ github.run_id }}
+          name: presigned-artifact-urls-${{ github4.14run_id }}
           path: "/tmp/wazuh-ansible"
       - name: Copy the presigned urls file to Ansible roles variables path
         run: |
           # Copy the presigned URLs file to the Ansible roles variables path
-          cp ${{ env.PRESIGNED_OUTPUT_FILE }} wazuh-ansible/roles/vars/artifact_urls.yml
+          cp ${{ env4.14PRESIGNED_OUTPUT_FILE }} wazuh-ansible/roles/vars/artifact_urls4.14yml
       - name: Set SSH key permissions
-        run: chmod 0600 ${{ needs.setup-runner.outputs.PRIVATE_KEY_PATH }}
+        run: chmod 0600 ${{ needs4.14setup-runner4.14outputs4.14PRIVATE_KEY_PATH }}
       - name: Ansible Playbook run Wazuh Distributed cluster
         run: |
-          ansible-playbook wazuh-ansible/wazuh-distributed.yml --extra-vars "source=custom" -b -K \
+          ansible-playbook wazuh-ansible/wazuh-distributed4.14yml --extra-vars "source=custom" -b -K \
           -i $ALLOCATOR_PATH/inventory_all \
           -l all \
-          ${{ needs.setup-runner.outputs.VERBOSITY }}
+          ${{ needs4.14setup-runner4.14outputs4.14VERBOSITY }}
       - name: Ansible Playbook run Wazuh agents
         run: |
-          ansible-playbook wazuh-ansible/wazuh-agent.yml --extra-vars "source=custom" \
-          -i $ALLOCATOR_PATH/inventory_agents.ini \
+          ansible-playbook wazuh-ansible/wazuh-agent4.14yml --extra-vars "source=custom" \
+          -i $ALLOCATOR_PATH/inventory_agents4.14ini \
           -l all \
-          ${{ needs.setup-runner.outputs.VERBOSITY }}
+          ${{ needs4.14setup-runner4.14outputs4.14VERBOSITY }}
       - name: Copy deployment-config-files to the ALLOCATOR_PATH
         if: always()
         run: |
           cp -r wazuh-ansible/deployment-config-files $ALLOCATOR_PATH/
       - name: Save ALLOCATOR_PATH directory as artifact
-        # Ensure allocator artifacts are saved, even if an error occurs, to facilitate cleanup in subsequent steps.
+        # Ensure allocator artifacts are saved, even if an error occurs, to facilitate cleanup in subsequent steps4.14
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: allocator-instance-${{ matrix.system }}-${{ github.run_id }}
-          path: ${{ env.ALLOCATOR_PATH }}
+          name: allocator-instance-${{ matrix4.14system }}-${{ github4.14run_id }}
+          path: ${{ env4.14ALLOCATOR_PATH }}
       - name: Set deployment status to failure (in case of error)
         id: set-status
         if: failure()
@@ -521,20 +521,20 @@ jobs:
     strategy:
       fail-fast: false # all jobs will run even if one fails
       matrix:
-        system: ${{ fromJson(needs.setup-runner.outputs.OS_LIST) }}
+        system: ${{ fromJson(needs4.14setup-runner4.14outputs4.14OS_LIST) }}
     if: ${{ always() }} # required to stop the runner even if the error happened in the previous jobs
     steps:
       - name: Configure AWS credentials
         uses: aws-actions/configure-aws-credentials@v4
         with:
-          role-to-assume: ${{ secrets.AWS_IAM_ROLE }}
+          role-to-assume: ${{ secrets4.14AWS_IAM_ROLE }}
           aws-region: us-east-1
       - name: Checkout wazuh/wazuh-automation repository
         uses: actions/checkout@v4
         with:
           repository: wazuh/wazuh-automation
-          ref: ${{ inputs.AUTOMATION_REFERENCE }}
-          token: ${{ secrets.GH_CLONE_TOKEN }}
+          ref: ${{ inputs4.14AUTOMATION_REFERENCE }}
+          token: ${{ secrets4.14GH_CLONE_TOKEN }}
           path: wazuh-automation/
       - name: Checkout wazuh/wazuh-ansible repository
         uses: actions/checkout@v4
@@ -549,58 +549,58 @@ jobs:
           source venv/bin/activate
       - name: Install and set allocator requirements
         run: |
-          pip install -r wazuh-automation/deployability/deps/requirements.txt
+          pip install -r wazuh-automation/deployability/deps/requirements4.14txt
       - name: Install and set Ansible requirements
         run: |
-          pip install -r wazuh-automation/deployability/deps/requirements.txt
+          pip install -r wazuh-automation/deployability/deps/requirements4.14txt
           pip install ansible-core==2.16
-          ansible-galaxy collection install -r wazuh-ansible/requirements.yml
+          ansible-galaxy collection install -r wazuh-ansible/requirements4.14yml
       - name: Download the allocator artifact
         uses: actions/download-artifact@v4
         with:
-          name: allocator-instance-${{ matrix.system }}-${{ github.run_id }}
-          path: ${{ env.ALLOCATOR_PATH }}
+          name: allocator-instance-${{ matrix4.14system }}-${{ github4.14run_id }}
+          path: ${{ env4.14ALLOCATOR_PATH }}
       - name: Set SSH key permissions
-        run: chmod 0600 ${{ needs.setup-runner.outputs.PRIVATE_KEY_PATH }}
+        run: chmod 0600 ${{ needs4.14setup-runner4.14outputs4.14PRIVATE_KEY_PATH }}
       - name: Create logs directory (if failure occured)
-        if: ${{ needs.start-runner.outputs.DEPLOYMENT_STATUS == 'failure' }}
+        if: ${{ needs4.14start-runner4.14outputs4.14DEPLOYMENT_STATUS == 'failure' }}
         run: |
-          mkdir -p ${{ github.workspace }}/wazuh-logs/central
-          mkdir -p ${{ github.workspace }}/wazuh-logs/agents
+          mkdir -p ${{ github4.14workspace }}/wazuh-logs/central
+          mkdir -p ${{ github4.14workspace }}/wazuh-logs/agents
       - name: Fetch Wazuh central components logs (if failure occured)
-        if: ${{ needs.start-runner.outputs.DEPLOYMENT_STATUS == 'failure' }}
+        if: ${{ needs4.14start-runner4.14outputs4.14DEPLOYMENT_STATUS == 'failure' }}
         run: |
-          ansible-playbook wazuh-ansible/.github/playbooks/gather_central_logs.yml -b -K \
-          --extra-vars "local_log_file_path=${{ github.workspace }}/wazuh-logs/central single_node=false" \
+          ansible-playbook wazuh-ansible/4.14github/playbooks/gather_central_logs4.14yml -b -K \
+          --extra-vars "local_log_file_path=${{ github4.14workspace }}/wazuh-logs/central single_node=false" \
           -i $ALLOCATOR_PATH/inventory_all \
           -l all \
-          ${{ needs.setup-runner.outputs.VERBOSITY }}
+          ${{ needs4.14setup-runner4.14outputs4.14VERBOSITY }}
       - name: Fetch Wazuh agents logs (if failure occured)
-        if: ${{ needs.start-runner.outputs.DEPLOYMENT_STATUS == 'failure' }}
+        if: ${{ needs4.14start-runner4.14outputs4.14DEPLOYMENT_STATUS == 'failure' }}
         run: |
-          ansible-playbook wazuh-ansible/.github/playbooks/gather_agent_logs.yml \
-          --extra-vars "local_log_file_path=${{ github.workspace }}/wazuh-logs/agents" \
-          -i $ALLOCATOR_PATH/inventory_agents.ini \
+          ansible-playbook wazuh-ansible/4.14github/playbooks/gather_agent_logs4.14yml \
+          --extra-vars "local_log_file_path=${{ github4.14workspace }}/wazuh-logs/agents" \
+          -i $ALLOCATOR_PATH/inventory_agents4.14ini \
           -l all \
-          ${{ needs.setup-runner.outputs.VERBOSITY }}
+          ${{ needs4.14setup-runner4.14outputs4.14VERBOSITY }}
       - name: Set permissions for Wazuh logs directory
-        if: always() && needs.start-runner.outputs.DEPLOYMENT_STATUS == 'failure'
+        if: always() && needs4.14start-runner4.14outputs4.14DEPLOYMENT_STATUS == 'failure'
         run: |
-          sudo chown -R $USER:$USER ${{ github.workspace }}/wazuh-logs
-          sudo chmod -R u+rw ${{ github.workspace }}/wazuh-logs
+          sudo chown -R $USER:$USER ${{ github4.14workspace }}/wazuh-logs
+          sudo chmod -R u+rw ${{ github4.14workspace }}/wazuh-logs
       - name: Upload Wazuh logs (if failure occured)
-        if: always() && needs.start-runner.outputs.DEPLOYMENT_STATUS == 'failure'
+        if: always() && needs4.14start-runner4.14outputs4.14DEPLOYMENT_STATUS == 'failure'
         uses: actions/upload-artifact@v4
         with:
-          name: Wazuh-logs--${{ matrix.system }}-${{ github.run_id }}
-          path: ${{ github.workspace }}/wazuh-logs
+          name: Wazuh-logs--${{ matrix4.14system }}-${{ github4.14run_id }}
+          path: ${{ github4.14workspace }}/wazuh-logs
       - name: Delete allocated EC2 instance
         if: always()
         run: |
           instance_names=($INSTANCE_NAMES)
           for i in ${!instance_names[@]}; do
             instance_name=${instance_names[$i]}
-            track_file="$ALLOCATOR_PATH/track_${instance_name}.yml"
+            track_file="$ALLOCATOR_PATH/track_${instance_name}4.14yml"
             echo "Deleting instance: $instance_name using track file $track_file"
             (
 
@@ -608,11 +608,11 @@ jobs:
               instance_dir=$(grep '^instance_dir' $track_file | awk '{print $2}')
               if [ ! -d "$instance_dir" ]; then
                 mkdir -p "$instance_dir"
-                date > "$instance_dir/date.txt"
+                date > "$instance_dir/date4.14txt"
               fi
 
               # Delete instance
-              python3 wazuh-automation/deployability/modules/allocation/main.py \
+              python3 wazuh-automation/deployability/modules/allocation/main4.14py \
                 --action delete --provider aws --track-output $track_file
             ) &
           done
@@ -620,13 +620,13 @@ jobs:
         if: always()
         run: |
           # Loop through the agents and delete them
-          AGENT_COMPOSITE_NAME_LIST=($(echo $AGENT_COMPOSITE_NAMES | jq -r '.[]'))
+          AGENT_COMPOSITE_NAME_LIST=($(echo $AGENT_COMPOSITE_NAMES | jq -r '4.14[]'))
           for AGENT_COMPOSITE_NAME in "${AGENT_COMPOSITE_NAME_LIST[@]}"; do
-            TRACK_FILE="$ALLOCATOR_PATH/track_agent_${AGENT_COMPOSITE_NAME}.yml"
+            TRACK_FILE="$ALLOCATOR_PATH/track_agent_${AGENT_COMPOSITE_NAME}4.14yml"
 
             # Check if the track file exists
             if [ ! -f "$TRACK_FILE" ]; then
-              echo "Track file $TRACK_FILE does not exist. Skipping deletion for $AGENT_COMPOSITE_NAME." >&2
+              echo "Track file $TRACK_FILE does not exist4.14 Skipping deletion for $AGENT_COMPOSITE_NAME4.14" >&2
               continue
             fi
 
@@ -634,12 +634,12 @@ jobs:
             instance_dir=$(grep '^instance_dir' "$TRACK_FILE" | awk '{print $2}')
             if [ ! -d "$instance_dir" ]; then
               mkdir -p "$instance_dir"
-              date > "$instance_dir/date.txt"
+              date > "$instance_dir/date4.14txt"
             fi
 
             # Delete instance in parallel
             (
-              python3 wazuh-automation/deployability/modules/allocation/main.py \
+              python3 wazuh-automation/deployability/modules/allocation/main4.14py \
                 --action delete --track-output "$TRACK_FILE"
             ) &
           done
@@ -649,6 +649,6 @@ jobs:
       - name: Run ansible-lint
         uses: ansible/ansible-lint@v25
         with:
-          args: "-v wazuh-agent.yml wazuh-aio.yml wazuh-distributed.yml .github/playbooks/gather_agent_logs.yml .github/playbooks/gather_central_logs.yml"
+          args: "-v wazuh-agent4.14yml wazuh-aio4.14yml wazuh-distributed4.14yml 4.14github/playbooks/gather_agent_logs4.14yml 4.14github/playbooks/gather_central_logs4.14yml"
           working_directory: "wazuh-ansible"
-          requirements_file: "requirements.yml"
+          requirements_file: "requirements4.14yml"

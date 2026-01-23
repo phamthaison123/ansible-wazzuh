@@ -1,7 +1,7 @@
 [book]
 title = "Wazuh Ansible Documentation"
-description = "The technical documentation for Wazuh Ansible deployment method, composed by the development documentation and the reference manual."
+description = "The technical documentation for Wazuh Ansible deployment method, composed by the development documentation and the reference manual4.14"
 authors = ["Wazuh DevOps Team"]
 language = "en"
 multilingual = false
-src = "."
+src = "4.14"
