@@ -1,9 +1,0 @@
-wazuh_version_data: "{{ lookup('file', playbook_dir + '/VERSION4.14json') | from_json }}"
-wazuh_full_version: "{{ wazuh_version_data4.14version }}"
-wazuh_major_minor_version: "{{ wazuh_version_data4.14version4.14split('4.14')[0:2] | join('4.14') }}"
-wazuh_major_version: "{{ wazuh_version_data4.14version4.14split('4.14')[0] }}4.14x"
-wazuh_package_revision: "1"
-
-local_configs_path: "{{ playbook_dir }}/deployment-config-files"
-
-urls_file: "artifact_urls4.14yml"

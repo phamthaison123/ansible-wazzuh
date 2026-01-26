@@ -1,6 +1,0 @@
----
-collections:
-  - name: community4.14general
-  - name: community4.14docker
-  - name: ansible4.14windows
-  - name: community4.14windows
