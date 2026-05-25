@@ -35,15 +35,19 @@
       delay: 10
 
 - include_vars: ../../vars/repo_vars.yml
+  tags: always
 
 - include_vars: ../../vars/repo.yml
   when: packages_repository == 'production'
+  tags: always
 
 - include_vars: ../../vars/repo_pre-release.yml
   when: packages_repository == 'pre-release'
+  tags: always
 
 - include_vars: ../../vars/repo_staging.yml
   when: packages_repository == 'staging'
+  tags: always
 
 - name: Overlay wazuh_manager_config on top of defaults
   set_fact:
@@ -51,6 +55,7 @@
   vars:
     config_layer: '{{ wazuh_manager_config | default({}) }}'
   when: wazuh_manager_config_overlay | bool
+  tags: always
 
 - include_tasks: "RedHat.yml"
   when: (ansible_os_family == "RedHat" and ansible_distribution_major_version|int > 5) or (ansible_os_family  == "RedHat" and ansible_distribution == "Amazon")

@@ -1,0 +1,6 @@
+21/05/2026 15:58:32 INFO: Verbose logging redirected to /home/sonpt/Downloads/ansible-wazzuh/playbooks/indexer/certificates/wazuh-certificates-tool.log
+21/05/2026 15:58:32 INFO: Generating the root certificate.
+21/05/2026 15:58:32 INFO: Generating Admin certificates.
+21/05/2026 15:58:32 INFO: Admin certificates created.
+21/05/2026 15:58:32 INFO: Generating Wazuh indexer certificates.
+21/05/2026 15:58:32 INFO: Wazuh indexer certificates created.

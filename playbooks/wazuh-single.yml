@@ -25,6 +25,8 @@
       - role: ../roles/wazuh/ansible-filebeat-oss
       - role: ../roles/wazuh/wazuh-dashboard
     vars:
+      wazuh_manager_logall: 'yes'
+      wazuh_manager_logall_json: 'yes'
       single_node: true
       minimum_master_nodes: 1
       indexer_node_master: true
@@ -38,3 +40,14 @@
           ip: 127.0.0.1
           role: indexer
       ansible_shell_allow_world_readable_temp: true
+      wazuh_manager_connection:
+        - type: secure
+          port: '1514'
+          protocol: tcp
+          queue_size: 131072
+
+        - type: syslog
+          port: '514'
+          protocol: udp
+          allowed_ips:
+            - 192.168.99.0/24
