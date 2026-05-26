@@ -1,0 +1,84 @@
+<!--
+  - Pfsense firewall decoders
+  - Author Mark Alston
+  - Updated by Wazuh, Inc.
+  - Copyright (C) 2015, Wazuh Inc.
+  - Updated: Added RFC 5424 support
+-->
+
+<!-- ============================================================
+     PARENT DECODERS
+     ============================================================ -->
+
+<!-- BSD/RFC 3164: "May 26 09:24:59 pfSense filterlog: 796,..." -->
+<decoder name="pf">
+  <program_name>filterlog</program_name>
+</decoder>
+
+<!-- RFC 5424: "1 2026-05-26T09:24:59.952934+07:00 pfSense.thaison.local filterlog 34834 - - 796,..." -->
+<decoder name="pf-rfc5424">
+  <prematch>^\d \S+ \S+ filterlog \d+ - - </prematch>
+</decoder>
+
+<!-- ============================================================
+     CHILD DECODERS RFC 3164 — giữ nguyên built-in
+     ============================================================ -->
+
+<decoder name="pf-fields">
+  <parent>pf</parent>
+  <regex>^\S*,\S*,\S*,(\S*),\S*,\S*,(\S*),</regex>
+  <order>id,action</order>
+</decoder>
+
+<decoder name="pf-fields">
+  <parent>pf</parent>
+  <regex offset="after_regex">\S*,\S*,\S*,\S*,\S*,\S*,\S*,\S*,\S*,(\S*),\S*,(\S*),(\S*),</regex>
+  <order>protocol,srcip,dstip</order>
+</decoder>
+
+<decoder name="pf-fields">
+  <parent>pf</parent>
+  <regex offset="after_regex">(\d*),(\d*),\S*</regex>
+  <order>srcport,dstport</order>
+</decoder>
+
+<decoder name="pf-fields">
+  <parent>pf</parent>
+  <regex offset="after_regex">datalength=(\S*)|(\d*)</regex>
+  <order>length</order>
+</decoder>
+
+<!-- ============================================================
+     CHILD DECODERS RFC 5424
+     Wazuh feed TOÀN BỘ raw string vào child, không strip header.
+     => Regex phải match từ "- - " rồi capture CSV fields
+     => KHÔNG dùng ^ vì chuỗi bắt đầu bằng "1 2026-..." không phải CSV
+     ============================================================ -->
+
+<!-- Extract id, action: skip header đến CSV, capture f4=id, f7=action -->
+<decoder name="pf-rfc5424-fields">
+  <parent>pf-rfc5424</parent>
+  <regex>- - \S*,\S*,\S*,(\S*),\S*,\S*,(\S*),</regex>
+  <order>id,action</order>
+</decoder>
+
+<!-- Extract protocol, srcip, dstip: offset="after_regex" từ vị trí trên -->
+<decoder name="pf-rfc5424-fields">
+  <parent>pf-rfc5424</parent>
+  <regex offset="after_regex">\S*,\S*,\S*,\S*,\S*,\S*,\S*,\S*,\S*,(\S*),\S*,(\S*),(\S*),</regex>
+  <order>protocol,srcip,dstip</order>
+</decoder>
+
+<!-- Extract srcport, dstport -->
+<decoder name="pf-rfc5424-fields">
+  <parent>pf-rfc5424</parent>
+  <regex offset="after_regex">(\d*),(\d*),\S*</regex>
+  <order>srcport,dstport</order>
+</decoder>
+
+<!-- Extract length -->
+<decoder name="pf-rfc5424-fields">
+  <parent>pf-rfc5424</parent>
+  <regex offset="after_regex">datalength=(\S*)|(\d*)</regex>
+  <order>length</order>
+</decoder>
